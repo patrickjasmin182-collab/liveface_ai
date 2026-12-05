@@ -235,77 +235,122 @@ footer {
 </footer>
 
 <script>
-const photoInput = document.getElementById("photoInput");
-const videoInput = document.getElementById("videoInput");
-const photoPreview = document.getElementById("photoPreview");
-const videoPreview = document.getElementById("videoPreview");
-const prepareButton = document.getElementById("prepareButton");
-const downloadButton = document.getElementById("downloadButton");
-const status = document.getElementById("status");
+document.addEventListener("DOMContentLoaded", function () {
 
-let photoURL = null;
-let videoURL = null;
+  const photoInput = document.getElementById("photoInput");
+  const videoInput = document.getElementById("videoInput");
+  const photoPreview = document.getElementById("photoPreview");
+  const videoPreview = document.getElementById("videoPreview");
+  const prepareButton = document.getElementById("prepareButton");
+  const downloadButton = document.getElementById("downloadButton");
+  const status = document.getElementById("status");
 
-photoInput.addEventListener("change", () => {
-  const file = photoInput.files[0];
+  let photoURL = null;
+  let videoURL = null;
 
-  if (!file) return;
-
-  if (photoURL) URL.revokeObjectURL(photoURL);
-
-  photoURL = URL.createObjectURL(file);
-  photoPreview.src = photoURL;
-  photoPreview.style.display = "block";
-
-  updateStatus();
-});
-
-videoInput.addEventListener("change", () => {
-  const file = videoInput.files[0];
-
-  if (!file) return;
-
-  if (videoURL) URL.revokeObjectURL(videoURL);
-
-  videoURL = URL.createObjectURL(file);
-  videoPreview.src = videoURL;
-  videoPreview.style.display = "block";
-
-  downloadButton.disabled = false;
-  updateStatus();
-});
-
-function updateStatus() {
-  if (photoURL && videoURL) {
-    status.textContent =
-      "Both files uploaded successfully!";
-  } else if (photoURL) {
-    status.textContent = "Reference photo uploaded.";
-  } else if (videoURL) {
-    status.textContent = "Source video uploaded.";
-  }
-}
-
-prepareButton.addEventListener("click", () => {
-  if (!photoURL || !videoURL) {
-    status.textContent =
-      "Please upload both a photo and a video first.";
-    return;
+  function showStatus(message) {
+    status.textContent = message;
   }
 
-  status.textContent =
-    "Project prepared! AI processing backend is the next step.";
-});
+  function handlePhoto(file) {
+    if (!file) {
+      showStatus("No photo selected.");
+      return;
+    }
 
-downloadButton.addEventListener("click", () => {
-  if (!videoURL) return;
+    if (!file.type.startsWith("image/")) {
+      showStatus("Please select a valid image.");
+      return;
+    }
 
-  const link = document.createElement("a");
-  link.href = videoURL;
-  link.download = "liveface-source-video";
-  link.click();
+    if (photoURL) URL.revokeObjectURL(photoURL);
+
+    photoURL = URL.createObjectURL(file);
+
+    photoPreview.onload = function () {
+      photoPreview.style.display = "block";
+      showStatus("Photo uploaded successfully: " + file.name);
+    };
+
+    photoPreview.onerror = function () {
+      showStatus("Could not display this photo. Try another image.");
+    };
+
+    photoPreview.src = photoURL;
+  }
+
+  function handleVideo(file) {
+    if (!file) {
+      showStatus("No video selected.");
+      return;
+    }
+
+    if (!file.type.startsWith("video/")) {
+      showStatus("Please select a valid video.");
+      return;
+    }
+
+    if (videoURL) URL.revokeObjectURL(videoURL);
+
+    videoURL = URL.createObjectURL(file);
+
+    videoPreview.onloadedmetadata = function () {
+      videoPreview.style.display = "block";
+      downloadButton.disabled = false;
+      showStatus("Video uploaded successfully: " + file.name);
+    };
+
+    videoPreview.onerror = function () {
+      showStatus("Could not load this video. Try another video.");
+    };
+
+    videoPreview.src = videoURL;
+    videoPreview.load();
+  }
+
+  photoInput.addEventListener("change", function () {
+    handlePhoto(this.files && this.files[0]);
+  });
+
+  videoInput.addEventListener("change", function () {
+    handleVideo(this.files && this.files[0]);
+  });
+
+  photoInput.addEventListener("input", function () {
+    if (this.files && this.files[0]) {
+      handlePhoto(this.files[0]);
+    }
+  });
+
+  videoInput.addEventListener("input", function () {
+    if (this.files && this.files[0]) {
+      handleVideo(this.files[0]);
+    }
+  });
+
+  prepareButton.addEventListener("click", function () {
+    if (!photoURL || !videoURL) {
+      showStatus("Please upload both your photo and video.");
+      return;
+    }
+
+    showStatus("Your video project is ready for AI processing.");
+  });
+
+  downloadButton.addEventListener("click", function () {
+    if (!videoURL) return;
+
+    const link = document.createElement("a");
+    link.href = videoURL;
+    link.download = "liveface-source-video";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  });
+
 });
 </script>
+  
 
 </body>
 </html>
