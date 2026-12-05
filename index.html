@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiveFace AI Studio</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #090b14;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 22px;
+  background: #121528;
+  border-bottom: 1px solid #292d46;
+  text-align: center;
+}
+
+.logo {
+  color: #9885ff;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+header p {
+  color: #a7abc2;
+  font-size: 13px;
+}
+
+.container {
+  width: 92%;
+  max-width: 850px;
+  margin: 25px auto;
+}
+
+.card {
+  background: #15192b;
+  border: 1px solid #292e48;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+.description {
+  color: #a7abc2;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.upload {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  margin-top: 15px;
+  border: 2px dashed #6255a9;
+  border-radius: 12px;
+  background: #1d2038;
+  color: white;
+  cursor: pointer;
+}
+
+input[type=file] {
+  width: 100%;
+  margin-top: 12px;
+  color: #ccc;
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  max-height: 350px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 15px;
+  background: #080a12;
+}
+
+button {
+  padding: 14px 18px;
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: #7965ff;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #292e48;
+}
+
+#status {
+  color: #b6aaff;
+  text-align: center;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+.notice {
+  padding: 12px;
+  background: #24213b;
+  border-radius: 10px;
+  color: #d3cbff;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777d98;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦ LiveFace AI</div>
+  <p>AI Video Creation Studio</p>
+</header>
+
+<main class="container">
+
+  <section class="card">
+    <h2>Welcome to LiveFace AI</h2>
+    <p class="description">
+      Upload your reference image and source video.
+      Preview your media and prepare your AI video project.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>01. Upload Reference Photo</h2>
+    <p class="description">
+      Select a photograph you own or have permission to use.
+    </p>
+
+    <input
+      type="file"
+      id="photoInput"
+      accept="image/*"
+    >
+
+    <img
+      id="photoPreview"
+      class="preview"
+      style="display:none"
+      alt="Reference photo preview"
+    >
+  </section>
+
+  <section class="card">
+    <h2>02. Upload Source Video</h2>
+    <p class="description">
+      Select a video you own or have permission to edit.
+    </p>
+
+    <input
+      type="file"
+      id="videoInput"
+      accept="video/*"
+    >
+
+    <video
+      id="videoPreview"
+      class="preview"
+      controls
+      playsinline
+      style="display:none"
+    ></video>
+  </section>
+
+  <section class="card">
+    <h2>03. Video Project</h2>
+
+    <div class="notice">
+      AI-generated face and voice effects will be clearly
+      labelled. Only use likenesses and voices with
+      appropriate permission.
+    </div>
+
+    <button id="prepareButton">
+      Prepare My Video Project
+    </button>
+
+    <button id="downloadButton" class="secondary" disabled>
+      Download Source Video
+    </button>
+
+    <p id="status">Waiting for your uploads...</p>
+  </section>
+
+  <section class="card">
+    <h2>04. AI Processing Studio</h2>
+    <p class="description">
+      The upload and preview interface is ready.
+      The actual AI face-animation and authorized voice
+      processing backend still needs to be connected.
+    </p>
+
+    <p class="notice">
+      Processing status: AI engine not connected yet.
+      Your original files remain available for preview.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  LiveFace AI Studio · AI Media Project
+</footer>
+
+<script>
+const photoInput = document.getElementById("photoInput");
+const videoInput = document.getElementById("videoInput");
+const photoPreview = document.getElementById("photoPreview");
+const videoPreview = document.getElementById("videoPreview");
+const prepareButton = document.getElementById("prepareButton");
+const downloadButton = document.getElementById("downloadButton");
+const status = document.getElementById("status");
+
+let photoURL = null;
+let videoURL = null;
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+
+  if (!file) return;
+
+  if (photoURL) URL.revokeObjectURL(photoURL);
+
+  photoURL = URL.createObjectURL(file);
+  photoPreview.src = photoURL;
+  photoPreview.style.display = "block";
+
+  updateStatus();
+});
+
+videoInput.addEventListener("change", () => {
+  const file = videoInput.files[0];
+
+  if (!file) return;
+
+  if (videoURL) URL.revokeObjectURL(videoURL);
+
+  videoURL = URL.createObjectURL(file);
+  videoPreview.src = videoURL;
+  videoPreview.style.display = "block";
+
+  downloadButton.disabled = false;
+  updateStatus();
+});
+
+function updateStatus() {
+  if (photoURL && videoURL) {
+    status.textContent =
+      "Both files uploaded successfully!";
+  } else if (photoURL) {
+    status.textContent = "Reference photo uploaded.";
+  } else if (videoURL) {
+    status.textContent = "Source video uploaded.";
+  }
+}
+
+prepareButton.addEventListener("click", () => {
+  if (!photoURL || !videoURL) {
+    status.textContent =
+      "Please upload both a photo and a video first.";
+    return;
+  }
+
+  status.textContent =
+    "Project prepared! AI processing backend is the next step.";
+});
+
+downloadButton.addEventListener("click", () => {
+  if (!videoURL) return;
+
+  const link = document.createElement("a");
+  link.href = videoURL;
+  link.download = "liveface-source-video";
+  link.click();
+});
+</script>
+
+</body>
+</html>
